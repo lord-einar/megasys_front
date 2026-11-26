@@ -164,6 +164,8 @@ export const sedesAPI = {
   }),
   getTecnicosDisponibles: () => apiCall('/sedes/asignaciones/tecnicos/disponibles'),
   getSedesAsignadas: (personalId) => apiCall(`/sedes/asignaciones/personal/${personalId}`),
+  // Técnicos responsables, cada uno con sus sedes (para saber de quién es cada sede)
+  getResponsables: () => apiCall('/sedes/asignaciones/responsables'),
 }
 
 // Personal Endpoints
