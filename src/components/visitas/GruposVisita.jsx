@@ -92,7 +92,9 @@ export default function GruposVisita({ tecnico, grupos, onCambio }) {
               return (
                 <label
                   key={s.id}
-                  className={`px-3 py-1.5 rounded-md border text-sm cursor-pointer select-none transition-colors ${elegida
+                  // relative: el checkbox sr-only (absolute) queda dentro de la etiqueta; sin esto se
+                  // ubica respecto de la página y al enfocarlo el navegador desplaza todo el layout
+                  className={`relative px-3 py-1.5 rounded-md border text-sm cursor-pointer select-none transition-colors ${elegida
                     ? 'bg-primary-50 border-primary-300 text-primary-800'
                     : bloqueada ? 'border-surface-200 text-surface-400 cursor-not-allowed' : 'border-surface-200 text-surface-700 hover:bg-surface-50'}`}
                 >
