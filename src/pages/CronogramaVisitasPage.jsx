@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Swal from 'sweetalert2'
 import { visitasAPI } from '../services/api'
 import { parseLocalDate, getLocalDateString } from '../utils/dateUtils'
+import GruposVisita from '../components/visitas/GruposVisita'
 
 // Cronograma de visitas programadas (ADR 0012): propuesta, generación y ausencias.
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
@@ -30,6 +31,7 @@ export default function CronogramaVisitasPage() {
   const [error, setError] = useState(null)
   const [tecnicoActivo, setTecnicoActivo] = useState(null)
   const [ausencias, setAusencias] = useState([])
+  const [grupos, setGrupos] = useState([])
 
   const cargarPropuesta = useCallback(async () => {
     setCargando(true)
@@ -53,9 +55,17 @@ export default function CronogramaVisitasPage() {
     }
   }, [])
 
+  const cargarGrupos = useCallback(async () => {
+    try {
+      setGrupos(datos(await visitasAPI.getGrupos()) || [])
+    } catch (err) {
+      console.error('Error cargando grupos:', err)
+    }
+  }, [])
+
   // Carga inicial; después la propuesta se recalcula con el botón
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { cargarPropuesta(); cargarAusencias() }, [])
+  useEffect(() => { cargarPropuesta(); cargarAusencias(); cargarGrupos() }, [])
 
   const visitasPorTecnico = useMemo(() => {
     const mapa = {}
@@ -105,8 +115,8 @@ export default function CronogramaVisitasPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-surface-900">Cronograma de visitas</h1>
         <p className="text-surface-600 mt-1 text-sm">
-          Dos visitas por mes a cada sede, en los días de campo de cada técnico. Las sedes cercanas se visitan el mismo día;
-          las alejadas, solas. No se programa en feriados ni en ausencias.
+          Dos visitas por mes a cada sede, en los días de campo de cada técnico. Los grupos que armes se visitan juntos; el resto de
+          las sedes cercanas se agrupa solo y las alejadas van solas. No se programa en feriados ni en ausencias.
         </p>
       </div>
 
@@ -167,7 +177,7 @@ export default function CronogramaVisitasPage() {
               >
                 <span className="font-semibold">{t.nombre} {t.apellido}</span>
                 <span className="block text-xs opacity-80">
-                  {t.diasSemana.map(d => DIAS[d]).join(', ')} · {t.sedes} sedes · {(visitasPorTecnico[t.id] || []).length} visitas
+                  {t.diasSemana.map(d => DIAS[d]).join(', ')} · {t.sedes.length} sedes · {(visitasPorTecnico[t.id] || []).length} visitas
                 </span>
               </button>
             ))}
@@ -191,6 +201,12 @@ export default function CronogramaVisitasPage() {
               </div>
             ))}
           </div>
+
+          <GruposVisita
+            tecnico={tecnicos.find(t => t.id === tecnicoActivo)}
+            grupos={grupos}
+            onCambio={() => { cargarGrupos(); cargarPropuesta() }}
+          />
         </>
       )}
 
