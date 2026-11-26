@@ -162,6 +162,7 @@ function Sidebar({ isOpen, onNavigate, onClose, onExpand }) {
       icon: <CalendarDays className="w-5 h-5" strokeWidth={2} />,
       submenu: [
         { label: 'Calendario', href: '/visitas' },
+        ...(hasPermission('visitas', 'cronograma') ? [{ label: 'Cronograma', href: '/visitas/cronograma' }] : []),
         { label: 'Reportes', href: '/reportes/visitas' },
         { label: 'Configuracion', href: '/configuracion/visitas' },
       ],

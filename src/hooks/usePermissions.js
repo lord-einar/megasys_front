@@ -45,6 +45,8 @@ const PERMISSIONS = {
     enviar_aviso: ['super_admin', 'support'],
     // Reportes: el backend limita a support/helpdesk con sedes asignadas a sus sedes
     reportes: ['super_admin', 'helpdesk', 'support'],
+    // Cronograma de visitas programadas y ausencias de técnicos
+    cronograma: ['super_admin'],
     completar_informe: ['super_admin', 'support'],
     config_checklist: ['super_admin'],
     config_categorias: ['super_admin']
