@@ -5,6 +5,7 @@ import { usePermissions } from '../hooks/usePermissions'
 import HistorialEquipos from '../components/solicitudesCompra/HistorialEquipos'
 import { CATEGORIA_TIPO_LABELS, categoriaTipoDeArticulo } from '../utils/tipoEquipo'
 import { aFecha } from '../utils/dateUtils'
+import { esRolTecnico } from '../utils/responsableSedePolicy'
 
 export default function PersonalDetailPage() {
   const { id } = useParams()
@@ -95,6 +96,16 @@ export default function PersonalDetailPage() {
     )
   }
 
+  // Sedes donde trabaja (personal_sedes). La sede principal (personal.sede_id) a veces
+  // no está en esa lista: se muestra igual, porque es la que cuenta en el resto del
+  // sistema (por ejemplo, impide dar de baja la sede).
+  const sedesDeTrabajo = [
+    ...(personal.sede_id && personal.sede && !(personal.sedesAsignadas || []).some(a => a.sede_id === personal.sede_id)
+      ? [{ id: `principal-${personal.sede_id}`, sede_id: personal.sede_id, sede: personal.sede, soloPrincipal: true }]
+      : []),
+    ...(personal.sedesAsignadas || [])
+  ]
+
   return (
     <div className="p-6 sm:p-8 bg-surface-50 min-h-screen animate-fade-in">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -123,15 +134,18 @@ export default function PersonalDetailPage() {
               </button>
             )}
 
-            {isSuperAdmin && (
+            {/* Sedes de las que el técnico es responsable (visitas, CRM). No es dónde trabaja:
+                eso se edita en "Editar". Solo aplica a técnicos. */}
+            {isSuperAdmin && esRolTecnico(personal?.rol?.nombre) && (
               <button
                 onClick={() => navigate(`/personal/${id}/asignar-sedes`)}
+                title="Sedes de las que es técnico responsable (visitas y casos CRM)"
                 className="px-4 py-2 bg-white border border-surface-200 text-surface-700 font-bold rounded-xl hover:bg-surface-50 hover:border-surface-300 transition-all text-sm shadow-sm flex items-center gap-2"
               >
                 <svg className="w-4 h-4 text-surface-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                Asignar Sedes
+                Sedes a cargo
               </button>
             )}
           </div>
@@ -185,7 +199,7 @@ export default function PersonalDetailPage() {
               <TabButton
                 active={activeTab === 'sedes'}
                 onClick={() => setActiveTab('sedes')}
-                label={`Sedes Asignadas (${personal.sedesAsignadas?.length || 0})`}
+                label={`Sedes donde trabaja (${sedesDeTrabajo.length})`}
               />
               <TabButton
                 active={activeTab === 'remitos'}
@@ -270,9 +284,14 @@ export default function PersonalDetailPage() {
 
               {activeTab === 'sedes' && (
                 <div className="space-y-6">
-                  {personal.sedesAsignadas && personal.sedesAsignadas.length > 0 ? (
+                  {sedesDeTrabajo.some(a => a.soloPrincipal) && (
+                    <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+                      La sede principal no figura en su lista de sedes. Editá la ficha y guardala para corregirlo.
+                    </div>
+                  )}
+                  {sedesDeTrabajo.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {personal.sedesAsignadas.map((asignacion) => (
+                      {sedesDeTrabajo.map((asignacion) => (
                         <div key={asignacion.id} className="p-4 rounded-xl border border-surface-200 bg-surface-50 hover:bg-white hover:border-primary-200 hover:shadow-sm transition-all group">
                           <div className="flex justify-between items-start mb-2">
                             <div className="w-8 h-8 rounded-lg bg-surface-200 text-surface-500 flex items-center justify-center group-hover:bg-primary-50 group-hover:text-primary-600 transition-colors">
@@ -288,14 +307,19 @@ export default function PersonalDetailPage() {
                               Ver Sede
                             </button>
                           </div>
-                          <h4 className="font-bold text-surface-900">{asignacion.sede?.nombre_sede || 'Sede Desconocida'}</h4>
+                          <h4 className="font-bold text-surface-900">
+                            {asignacion.sede?.nombre_sede || 'Sede Desconocida'}
+                            {asignacion.sede_id === personal.sede_id && (
+                              <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wide text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded">Principal</span>
+                            )}
+                          </h4>
                           <p className="text-surface-500 text-sm mt-0.5">{asignacion.sede?.localidad}, {asignacion.sede?.provincia}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
                     <div className="text-center py-12 bg-surface-50 rounded-xl border border-dashed border-surface-200">
-                      <p className="text-surface-500 font-medium">No hay sedes asignadas a este personal</p>
+                      <p className="text-surface-500 font-medium">No tiene sedes cargadas</p>
                     </div>
                   )}
                 </div>
