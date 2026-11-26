@@ -39,6 +39,7 @@ const SolicitudPreVisitaPage = lazy(() => import('./pages/SolicitudPreVisitaPage
 const VisitaFeedbackPublico = lazy(() => import('./pages/VisitaFeedbackPublico'))
 const ReportesVisitasPage = lazy(() => import('./pages/ReportesVisitasPage'))
 const ConfiguracionVisitasPage = lazy(() => import('./pages/ConfiguracionVisitasPage'))
+const CronogramaVisitasPage = lazy(() => import('./pages/CronogramaVisitasPage'))
 const ConfiguracionRolesPage = lazy(() => import('./pages/ConfiguracionRolesPage'))
 const ProveedoresPage = lazy(() => import('./pages/ProveedoresPage'))
 const ProveedorDetailPage = lazy(() => import('./pages/ProveedorDetailPage'))
@@ -206,6 +207,7 @@ function App() {
                   <Route path="/visitas" element={<VisitasPage />} />
                   <Route path="/reportes/visitas" element={<ReportesVisitasPage />} />
                   <Route path="/configuracion/visitas" element={<ConfiguracionVisitasPage />} />
+                  <Route path="/visitas/cronograma" element={hasPermission('visitas', 'cronograma') ? <CronogramaVisitasPage /> : <Navigate to="/visitas" replace />} />
 
                   {/* Proveedores routes - más específicas primero */}
                   <Route path="/proveedores/reclamos/nuevo" element={<ReclamoFormPage />} />

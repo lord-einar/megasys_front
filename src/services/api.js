@@ -556,6 +556,19 @@ export const visitasAPI = {
     apiCall(`/visitas/calendario?mes=${mes}&anio=${anio}&tecnico_id=${tecnicoId}&solo_mis_sedes=${soloMisSedes}`),
   // Sedes asignadas al usuario y si la restricción es obligatoria u opcional
   getMiAlcance: () => apiCall('/visitas/mi-alcance'),
+  // Cronograma de visitas programadas y ausencias de técnicos (solo super_admin)
+  getCronogramaPropuesta: (desde, hasta) =>
+    apiCall(`/visitas/cronograma/propuesta?desde=${desde}&hasta=${hasta}`),
+  generarCronograma: (desde, hasta) => apiCall('/visitas/cronograma', {
+    method: 'POST',
+    body: JSON.stringify({ desde, hasta })
+  }),
+  getAusencias: (desde = '') => apiCall(`/visitas/ausencias${desde ? `?desde=${desde}` : ''}`),
+  crearAusencia: (data) => apiCall('/visitas/ausencias', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }),
+  eliminarAusencia: (id) => apiCall(`/visitas/ausencias/${id}`, { method: 'DELETE' }),
   getEstadisticas: (params = {}) => {
     const query = new URLSearchParams(params).toString()
     return apiCall(`/visitas/estadisticas${query ? '?' + query : ''}`)
