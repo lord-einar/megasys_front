@@ -569,6 +569,16 @@ export const visitasAPI = {
     body: JSON.stringify(data)
   }),
   eliminarAusencia: (id) => apiCall(`/visitas/ausencias/${id}`, { method: 'DELETE' }),
+  getGrupos: () => apiCall('/visitas/grupos'),
+  crearGrupo: (data) => apiCall('/visitas/grupos', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }),
+  actualizarGrupo: (id, data) => apiCall(`/visitas/grupos/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  }),
+  eliminarGrupo: (id) => apiCall(`/visitas/grupos/${id}`, { method: 'DELETE' }),
   getEstadisticas: (params = {}) => {
     const query = new URLSearchParams(params).toString()
     return apiCall(`/visitas/estadisticas${query ? '?' + query : ''}`)
