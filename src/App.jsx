@@ -82,7 +82,7 @@ function CargandoPantalla() {
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024)
   const { isAuthenticated, loading } = useAuth()
-  const { hasLegacyAccess, canViewSolicitudesAsignacion, hasInfraestructura, hasRole } = usePermissions()
+  const { hasLegacyAccess, canViewSolicitudesAsignacion, hasInfraestructura, hasRole, hasPermission } = usePermissions()
 
   if (loading) {
     return (
