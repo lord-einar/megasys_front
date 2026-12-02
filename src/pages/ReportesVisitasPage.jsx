@@ -9,6 +9,7 @@ import FiltroMisSedes from '../components/visitas/FiltroMisSedes';
 import { useAlcanceVisitas } from '../hooks/useAlcanceVisitas';
 import { API_BASE_URL } from '../config/api';
 import { BarChart3, CalendarDays, CheckCircle2, ClipboardList, Search, TicketCheck, Wrench } from 'lucide-react';
+import { aFecha } from '../utils/dateUtils'
 
 // Colores para los gráficos
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#82CA9D', '#FFC658', '#FF6B9D'];
@@ -757,7 +758,7 @@ function VisitasTable({ visitas, onVerDetalle }) {
                         {visitas.map((visita) => (
                             <tr key={visita.id} className="hover:bg-slate-50">
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                                    {new Date(visita.fecha).toLocaleDateString('es-AR')}
+                                    {aFecha(visita.fecha).toLocaleDateString('es-AR')}
                                 </td>
                                 <td className="px-6 py-4 text-sm text-slate-900">
                                     {visita.sede}

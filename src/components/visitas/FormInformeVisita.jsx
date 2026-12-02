@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { visitasAPI, categoriasProblemasAPI, visitaImagenesAPI, crmAPI } from '../../services/api';
 import LoadingOverlay from '../LoadingOverlay';
 import Swal from 'sweetalert2';
+import { aFecha } from '../../utils/dateUtils'
 
 const FormInformeVisita = ({ visita, onClose, onSave }) => {
     const [checklistItems, setChecklistItems] = useState([]);
@@ -424,7 +425,7 @@ const FormInformeVisita = ({ visita, onClose, onSave }) => {
                         <h3 className="text-xl font-bold text-emerald-800">
                             {visita.informe ? 'Editar Informe de Visita' : 'Completar Informe de Visita'}
                         </h3>
-                        <p className="text-sm text-emerald-600">{visita.sedePrincipal?.nombre_sede} - {new Date(visita.fecha).toLocaleDateString()}</p>
+                        <p className="text-sm text-emerald-600">{visita.sedePrincipal?.nombre_sede} - {aFecha(visita.fecha).toLocaleDateString()}</p>
                     </div>
                     <button
                         onClick={onClose}
