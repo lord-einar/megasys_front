@@ -28,6 +28,7 @@ export default function CronogramaVisitasPage() {
   const [propuesta, setPropuesta] = useState(null)
   const [cargando, setCargando] = useState(false)
   const [generando, setGenerando] = useState(false)
+  const [limpiando, setLimpiando] = useState(false)
   const [error, setError] = useState(null)
   const [tecnicoActivo, setTecnicoActivo] = useState(null)
   const [ausencias, setAusencias] = useState([])
@@ -108,6 +109,32 @@ export default function CronogramaVisitasPage() {
     }
   }
 
+  const limpiar = async () => {
+    const total = propuesta?.limpiables || 0
+    const confirmacion = await Swal.fire({
+      title: `¿Borrar ${total} visitas del cronograma?`,
+      html: `Se borran las visitas que generó el cronograma del ${fechaCorta(desde)} al ${fechaCorta(hasta)}, desde mañana.<br/>`
+        + 'Se quedan las realizadas, las que ya avisaron a la sede y las cargadas o editadas a mano. No se manda ningún mail.<br/>'
+        + 'Después podés ajustar grupos o ausencias y volver a generar.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Borrar',
+      cancelButtonText: 'Volver'
+    })
+    if (!confirmacion.isConfirmed) return
+
+    setLimpiando(true)
+    try {
+      const r = datos(await visitasAPI.limpiarCronograma(desde, hasta))
+      await Swal.fire({ title: 'Cronograma limpiado', text: `Se borraron ${r.borradas} visitas.`, icon: 'success' })
+      await cargarPropuesta()
+    } catch (err) {
+      Swal.fire({ title: 'Error', text: err.message || 'No se pudo limpiar el cronograma', icon: 'error' })
+    } finally {
+      setLimpiando(false)
+    }
+  }
+
   const tecnicos = propuesta?.tecnicos || []
 
   return (
@@ -134,10 +161,20 @@ export default function CronogramaVisitasPage() {
           {cargando ? 'Calculando…' : 'Ver propuesta'}
         </button>
         <div className="flex-1" />
+        {propuesta?.limpiables > 0 && (
+          <button
+            className="px-4 py-2 rounded-md border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 disabled:opacity-50"
+            onClick={limpiar}
+            disabled={limpiando || generando || cargando}
+            title="Borra las visitas generadas por el cronograma en este período para volver a generarlo"
+          >
+            {limpiando ? 'Borrando…' : `Limpiar ${propuesta.limpiables} generadas`}
+          </button>
+        )}
         <button
           className="btn-primary"
           onClick={generar}
-          disabled={generando || cargando || !propuesta || propuesta.visitas.length === 0}
+          disabled={generando || limpiando || cargando || !propuesta || propuesta.visitas.length === 0}
         >
           {generando ? 'Generando…' : `Generar ${propuesta?.visitas.length ?? 0} visitas`}
         </button>

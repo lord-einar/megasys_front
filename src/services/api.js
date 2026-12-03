@@ -565,6 +565,8 @@ export const visitasAPI = {
     method: 'POST',
     body: JSON.stringify({ desde, hasta })
   }),
+  limpiarCronograma: (desde, hasta) =>
+    apiCall(`/visitas/cronograma?desde=${desde}&hasta=${hasta}`, { method: 'DELETE' }),
   getAusencias: (desde = '') => apiCall(`/visitas/ausencias${desde ? `?desde=${desde}` : ''}`),
   crearAusencia: (data) => apiCall('/visitas/ausencias', {
     method: 'POST',
