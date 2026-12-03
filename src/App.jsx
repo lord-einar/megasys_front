@@ -37,6 +37,8 @@ const ConfirmacionRecepcionPage = lazy(() => import('./pages/ConfirmacionRecepci
 const VisitasPage = lazy(() => import('./pages/VisitasPage'))
 const SolicitudPreVisitaPage = lazy(() => import('./pages/SolicitudPreVisitaPage'))
 const VisitaFeedbackPublico = lazy(() => import('./pages/VisitaFeedbackPublico'))
+const AutogestionPage = lazy(() => import('./pages/AutogestionPage'))
+const AprobarPedidoPage = lazy(() => import('./pages/AprobarPedidoPage'))
 const ReportesVisitasPage = lazy(() => import('./pages/ReportesVisitasPage'))
 const ConfiguracionVisitasPage = lazy(() => import('./pages/ConfiguracionVisitasPage'))
 const CronogramaVisitasPage = lazy(() => import('./pages/CronogramaVisitasPage'))
@@ -64,6 +66,7 @@ const SolicitudesAsignacionListPage = lazy(() => import('./pages/SolicitudesAsig
 const SolicitudAsignacionFormPage = lazy(() => import('./pages/SolicitudAsignacionFormPage'))
 const SolicitudAsignacionDetailPage = lazy(() => import('./pages/SolicitudAsignacionDetailPage'))
 const CategoriaEquiposAsignacionPage = lazy(() => import('./pages/CategoriaEquiposAsignacionPage'))
+const PuestosPage = lazy(() => import('./pages/PuestosPage'))
 const HistorialEquiposPersonalPage = lazy(() => import('./pages/HistorialEquiposPersonalPage'))
 const HistorialEquiposSedePage = lazy(() => import('./pages/HistorialEquiposSedePage'))
 const CatalogoEquiposPage = lazy(() => import('./pages/CatalogoEquiposPage'))
@@ -93,9 +96,11 @@ function App() {
 
   // Public routes that don't require authentication
   // Check first before authentication check
-  const publicPaths = ['/login', '/confirmar-recepcion', '/visitas/solicitar', '/preview/login-loading', '/alerta-stock']
+  // /autogestion tiene su propia sesión (no la del portal)
+  const publicPaths = ['/login', '/confirmar-recepcion', '/visitas/solicitar', '/preview/login-loading', '/alerta-stock', '/autogestion']
   const isFeedbackPath = window.location.pathname.startsWith('/visitas/feedback/')
-  if (publicPaths.includes(window.location.pathname) || isFeedbackPath) {
+  const isAutogestionPath = window.location.pathname.startsWith('/autogestion/')
+  if (publicPaths.includes(window.location.pathname) || isFeedbackPath || isAutogestionPath) {
     return <Suspense fallback={<CargandoPantalla />}><Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/confirmar-recepcion" element={<ConfirmacionRecepcionPage />} />
@@ -103,6 +108,8 @@ function App() {
       <Route path="/visitas/feedback/:token" element={<VisitaFeedbackPublico />} />
       <Route path="/preview/login-loading" element={<LoginLoadingPreview />} />
       <Route path="/alerta-stock" element={<AlertaStockPage />} />
+      <Route path="/autogestion" element={<AutogestionPage />} />
+      <Route path="/autogestion/aprobar/:id" element={<AprobarPedidoPage />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes></Suspense>
   }
@@ -166,6 +173,7 @@ function App() {
                   <Route path="/solicitudes-asignacion/:id" element={canViewSolicitudesAsignacion ? <SolicitudAsignacionDetailPage /> : <Navigate to="/dashboard" replace />} />
                   <Route path="/solicitudes-asignacion" element={canViewSolicitudesAsignacion ? <SolicitudesAsignacionListPage /> : <Navigate to="/dashboard" replace />} />
                   <Route path="/categoria-equipos-asignacion" element={hasInfraestructura ? <CategoriaEquiposAsignacionPage /> : <Navigate to="/solicitudes-asignacion/dashboard" replace />} />
+                  <Route path="/puestos" element={hasPermission('puestos', 'read') ? <PuestosPage /> : <Navigate to="/" replace />} />
                   <Route path="/profile" element={<Profile />} />
 
                   {/* Sedes routes - más específicas primero */}

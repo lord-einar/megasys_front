@@ -12,6 +12,7 @@ import {
   LifeBuoy,
   Truck,
   ChevronDown,
+  Network,
   X,
 } from 'lucide-react'
 import logo from '../assets/logo.png'
@@ -148,6 +149,12 @@ function Sidebar({ isOpen, onNavigate, onClose, onExpand }) {
         { label: 'Nueva solicitud', href: '/solicitudes-asignacion/nueva' },
         ...(hasInfraestructura ? [{ label: 'Categorías', href: '/categoria-equipos-asignacion' }] : [])
       ],
+    },
+    {
+      label: 'Puestos',
+      visible: hasPermission('puestos', 'read'),
+      icon: <Network className="w-5 h-5" strokeWidth={2} />,
+      href: '/puestos',
     },
     {
       label: 'Visitas',
